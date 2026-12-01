@@ -46,14 +46,13 @@ jobs:
 
       # Bucket opendatahub-test-docs in the opendatahub-test project (noi-techpark/infrastructure:
       # terraform/scaleway/opendatahub-test/shared/websites.tf); the key is opendatahub-test-ci.
-      # Newer AWS CLIs send checksum headers that Scaleway Object Storage rejects.
       - name: Sync to Scaleway bucket
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.SCW_DEV_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_DEV_ACCESS_KEY_SECRET }}
-          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-        run: aws s3 sync --delete --region fr-par --endpoint-url https://s3.fr-par.scw.cloud ./build s3://opendatahub-test-docs
+        uses: noi-techpark/github-actions/scw-s3-bucket-sync@v3
+        with:
+          scw-access-key: ${{ secrets.SCW_DEV_ACCESS_KEY_ID }}
+          scw-secret-key: ${{ secrets.SCW_DEV_ACCESS_KEY_SECRET }}
+          s3-bucket-name: opendatahub-test-docs
+          folder: ./build
 
   deploy-prod:
     runs-on: ubuntu-24.04
