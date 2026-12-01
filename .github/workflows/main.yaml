@@ -40,7 +40,7 @@ jobs:
           TESTING: true
           DOCS_URL: https://docs.dev.testingmachine.eu
           TYPESENSE_COLLECTION: opendatahub-docs
-          TYPESENSE_HOST: typesense.docs.testingmachine.eu
+          TYPESENSE_HOST: typesense.docs.scw.opendatahub.testingmachine.eu
           TYPESENSE_PORT: "443"
           TYPESENSE_PROTOCOL: https
           TYPESENSE_SEARCH_ONLY_API_KEY: ${{ secrets.TYPESENSE_SEARCH_ONLY_API_KEY_TEST }}

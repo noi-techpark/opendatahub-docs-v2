@@ -16,7 +16,7 @@ on:
       - 'rc*'
 
 env:
-  TYPESENSE_HOST_TEST: "typesense.docs.testingmachine.eu"
+  TYPESENSE_HOST_TEST: "typesense.docs.scw.opendatahub.testingmachine.eu"
   TYPESENSE_HOST_PROD: "search.docs.opendatahub.com"
 
 jobs:
@@ -35,6 +35,25 @@ jobs:
             echo "environment=prod" >> $GITHUB_OUTPUT
           elif [[ "${{ github.ref }}" == refs/tags/rc* ]]; then
             echo "environment=test" >> $GITHUB_OUTPUT
+          fi
+
+      # A fresh Typesense only knows its bootstrap admin key; the frontend's search-only key is
+      # created with the secret's own value, so the secret never has to be rotated.
+      - name: Ensure search-only API key (test)
+        if: steps.env.outputs.environment == 'test'
+        env:
+          BASE_URL: "https://${{ env.TYPESENSE_HOST_TEST }}"
+          ADMIN_KEY: ${{ secrets.TYPESENSE_API_KEY_TEST }}
+          SEARCH_KEY: ${{ secrets.TYPESENSE_SEARCH_ONLY_API_KEY_TEST }}
+        run: |
+          prefix="${SEARCH_KEY:0:4}"
+          if curl -fsS -H "X-TYPESENSE-API-KEY: $ADMIN_KEY" "$BASE_URL/keys" \
+              | jq -e --arg p "$prefix" '.keys[] | select(.value_prefix == $p and .actions == ["documents:search"])' >/dev/null; then
+            echo "Search-only key already present"
+          else
+            jq -n --arg v "$SEARCH_KEY" '{description: "Search-only key for Docusaurus", actions: ["documents:search"], collections: ["opendatahub-docs"], value: $v}' \
+              | curl -fsS -X POST "$BASE_URL/keys" -H "X-TYPESENSE-API-KEY: $ADMIN_KEY" -H 'Content-Type: application/json' -d @- >/dev/null
+            echo "Search-only key created"
           fi
 
       - name: Update scraper config and run (test)

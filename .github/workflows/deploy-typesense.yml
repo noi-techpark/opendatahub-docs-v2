@@ -15,6 +15,9 @@ env:
   PROJECT_NAME: odh-docs-typesense
 
 jobs:
+  # Test runs on Scaleway: docker01-test in noi-techpark/infrastructure
+  # (terraform/scaleway/digital/docker); the Caddy proxy proxy-test (ansible/playbooks/proxy-scw-test.yml)
+  # forwards typesense.docs.scw.opendatahub.testingmachine.eu to SERVER_PORT 1073.
   deploy-test:
     if: ${{ github.event.inputs.environment == 'test' }}
     runs-on: ubuntu-22.04
@@ -35,7 +38,7 @@ jobs:
       - name: Deploy application
         uses: noi-techpark/github-actions/docker-deploy@v2
         with:
-          hosts: test
+          hosts: scwtest
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
           docker-username: 'noi-techpark-bot'
           docker-password: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
