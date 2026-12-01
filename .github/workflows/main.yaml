@@ -20,8 +20,6 @@ jobs:
     needs: test
     environment: test
     concurrency: deploy-test
-    env: 
-      AWS_S3_BUCKET_NAME : 'opendatahub-web-docs-test'
     steps:
       - name: Checkout source code
         uses: actions/checkout@v2
@@ -46,15 +44,17 @@ jobs:
           TYPESENSE_SEARCH_ONLY_API_KEY: ${{ secrets.TYPESENSE_SEARCH_ONLY_API_KEY_TEST }}
         run: npm run build
 
-      - name: Sync to S3 bucket
-        uses: noi-techpark/github-actions/aws-s3-bucket-sync@v2
-        with:
-          access-key-id: ${{ secrets.AWS_S3_ACCESS_KEY_ID }}
-          secret-access-key: ${{ secrets.AWS_S3_SECRET_ACCESS_KEY }}
-          region: ${{ env.AWS_REGION }}
-          s3-bucket-name: ${{ env.AWS_S3_BUCKET_NAME }}
-          folder: ./build
-          
+      # Bucket opendatahub-test-docs in the opendatahub-test project (noi-techpark/infrastructure:
+      # terraform/scaleway/opendatahub-test/shared/websites.tf); the key is opendatahub-test-ci.
+      # Newer AWS CLIs send checksum headers that Scaleway Object Storage rejects.
+      - name: Sync to Scaleway bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SCW_DEV_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_DEV_ACCESS_KEY_SECRET }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: aws s3 sync --delete --region fr-par --endpoint-url https://s3.fr-par.scw.cloud ./build s3://opendatahub-test-docs
+
   deploy-prod:
     runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/prod'
