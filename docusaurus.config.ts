@@ -10,6 +10,10 @@ const config: Config = {
   title: 'Open Data Hub Documentation',
   tagline: 'Official Open Data Hub Documentation',
   favicon: 'img/favicon.ico',
+  headTags: [
+    {tagName: 'link', attributes: {rel: 'icon', type: 'image/svg+xml', href: '/img/favicon.svg'}},
+    {tagName: 'link', attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: '/img/apple-touch-icon.png'}},
+  ],
 
   // Prevent search engines from indexing the site when TESTING environment variable is set
   noIndex: process.env.TESTING === 'true',
@@ -152,8 +156,13 @@ const config: Config = {
   themes: ['docusaurus-theme-search-typesense'],
 
   themeConfig: {
-    // Replace with your project's social card
-    image: 'img/docusaurus-social-card.jpg',
+    image: 'img/social-card.jpg',
+    metadata: [
+      {property: 'og:site_name', content: 'Open Data Hub Documentation'},
+      {property: 'og:image:width', content: '1200'},
+      {property: 'og:image:height', content: '630'},
+      {property: 'og:image:alt', content: 'Open Data Hub Documentation'},
+    ],
     navbar: {
       title: 'Open Data Hub Docs',
       hideOnScroll: true,
